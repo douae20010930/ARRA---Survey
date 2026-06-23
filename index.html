@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Arra - استبيان العناية بالجسم</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #fdf2f5 0%, #fce4ec 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    direction: rtl;
+  }
+  .card {
+    background: #fff;
+    border-radius: 28px;
+    padding: 36px 32px;
+    max-width: 520px;
+    width: 100%;
+    box-shadow: 0 12px 48px rgba(255,92,137,0.14);
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+    border-bottom: 2px solid #fce4ec;
+    padding-bottom: 20px;
+  }
+  .logo-wrap { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:6px; }
+  .logo { font-family: Georgia, serif; font-size: 34px; letter-spacing: 8px; color: #2C1A1A; font-style: italic; }
+  .logo-dot { font-size: 16px; color: #ff5c89; margin-top: 4px; }
+  .tagline { font-size: 12px; color: #f48fb1; letter-spacing: 3px; text-transform: uppercase; margin: 0; }
+  .progress-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+  .progress-bg { flex: 1; height: 6px; background: #fce4ec; border-radius: 99px; overflow: hidden; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, #ff5c89, #f48fb1); border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+  .progress-text { font-size: 12px; color: #f48fb1; white-space: nowrap; font-weight: 600; }
+  .q-number { font-size: 11px; color: #ff5c89; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  .q-text { font-size: 18px; font-weight: 700; color: #2C1A1A; margin: 0; line-height: 1.6; }
+  .hint { font-size: 12px; color: #f48fb1; margin-top: 6px; margin-bottom: 0; }
+  .opts-wrap { display: flex; flex-direction: column; gap: 9px; margin: 20px 0 28px; }
+  .opt-btn {
+    display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 14px;
+    border: 2px solid #fce4ec; background: #fdf2f5; cursor: pointer; font-size: 15px; color: #2C1A1A;
+    text-align: right; transition: all 0.18s; font-family: inherit; width: 100%;
+  }
+  .opt-btn.selected { border: 2px solid #ff5c89; background: #fce4ec; font-weight: 600; }
+  .radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #f48fb1; flex-shrink: 0; transition: all 0.18s; }
+  .radio.selected { border: 5px solid #ff5c89; background: #fff; }
+  .checkbox {
+    width: 20px; height: 20px; border-radius: 6px; border: 2px solid #f48fb1; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
+    color: #fff; transition: all 0.18s;
+  }
+  .checkbox.selected { background: #ff5c89; border: 2px solid #ff5c89; }
+  .rank-row { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 14px; border: 2px solid #fce4ec; background: #fdf2f5; }
+  .rank-num {
+    width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #ff5c89, #f48fb1);
+    color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0;
+  }
+  .rank-label { flex: 1; font-size: 15px; color: #2C1A1A; }
+  .rank-btns { display: flex; flex-direction: column; gap: 2px; }
+  .rank-btn { background: none; border: none; cursor: pointer; font-size: 12px; color: #ff5c89; padding: 2px 6px; line-height: 1; }
+  .rank-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-row { display: flex; justify-content: space-between; gap: 12px; }
+  .btn-back {
+    padding: 12px 22px; border-radius: 12px; border: 2px solid #fce4ec; background: transparent;
+    cursor: pointer; font-size: 14px; color: #f48fb1; font-weight: 600; font-family: inherit;
+  }
+  .btn-back:disabled { opacity: 0.3; cursor: default; }
+  .btn-next {
+    padding: 12px 28px; border-radius: 12px; border: none; background: linear-gradient(135deg, #ff5c89, #f48fb1);
+    color: #fff; cursor: pointer; font-size: 15px; font-weight: 700; box-shadow: 0 4px 18px rgba(255,92,137,0.30);
+    font-family: inherit;
+  }
+  .btn-next:disabled { opacity: 0.45; cursor: default; }
+  .thank-title { font-size: 26px; font-weight: 700; color: #2C1A1A; margin-bottom: 10px; text-align: center; }
+  .thank-sub { font-size: 15px; color: #999; text-align: center; line-height: 1.8; margin-bottom: 24px; }
+  .summary-box { background: #fdf2f5; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .summary-row { display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid #fce4ec; padding-bottom: 10px; }
+  .summary-q { font-size: 12px; color: #ff5c89; font-weight: 600; }
+  .summary-a { font-size: 14px; color: #2C1A1A; }
+</style>
+</head>
+<body>
+<div class="card" id="app"></div>
+
+<script>
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxjIbv5DseKV5pH4olsPR0FoopcoOs5KVcNn7C67kdK7Mxlbq3DqUZGLHfdbEgOS_UKew/exec";
+
+const questions = [
+  { id: "age", text: "كم عمرك؟", type: "single", options: ["أقل من 18", "18–24", "25–34", "35–44", "45+"] },
+  { id: "routine", text: "هل لديك روتين عناية بالجسم؟", type: "single", options: ["نعم، يومياً", "أحياناً", "نادراً", "لا"] },
+  { id: "products", text: "ما المنتجات التي تستخدمينها للعناية بالجسم؟", type: "multi", options: ["زبدة الجسم (Body Butter)", "سكراب الجسم", "زيت الجسم", "لوشن خفيف", "بخاخ الجسم (Body Mist)", "صابون طبيعي"] },
+  { id: "priority", text: "ما الأهم بالنسبة لك في منتج العناية؟", type: "rank", options: ["الرائحة", "الترطيب", "المكونات الطبيعية", "التغليف", "السعر", "العلامة التجارية"] },
+  { id: "scent_type", text: "ما نوع الرائحة التي تفضلينها في منتجات الجسم؟", type: "single", options: ["بودري ناعم", "زهري", "فانيليا وكراميل", "عود وخشب", "حمضي منعش", "بدون رائحة"] },
+  { id: "scent_choice", text: "أي من هذه الروائح تفضلين في منتجات العناية بالجسم؟", type: "multi", options: ["المسك الأبيض", "مسك الطهارة", "الورد", "الورد والفانيليا", "البنفسج", "زهر البرتقال", "الفانيليا", "روائح أخرى"] },
+  { id: "scent_origin", text: "ما الذي تفضلينه في رائحة منتج العناية بالجسم؟", type: "single", options: ["رائحة مستوحاة من عطر معروف (مثل Chanel، Dior، Gucci...)", "رائحة خاصة وحصرية للعلامة لا تجدينها في مكان آخر", "لا يهمني المصدر، المهم تعجبني الرائحة"] },
+  { id: "texture", text: "ما القوام الذي تفضلينه في زبدة الجسم؟", type: "single", options: ["خفيف يُمتص بسرعة", "كريمي متوازن", "ثقيل مرطب جداً"] },
+  { id: "when", text: "متى تستخدمين منتجات العناية بالجسم؟", type: "multi", options: ["بعد الاستحمام مباشرة", "قبل النوم", "في الصباح", "عند الحاجة فقط"] },
+  { id: "budget", text: "كم تنفقين على منتج عناية بالجسم واحد؟", type: "single", options: ["أقل من 50 درهم", "50–100 درهم", "100–200 درهم", "أكثر من 200 درهم"] },
+  { id: "buy", text: "من أين تشترين منتجات العناية؟", type: "multi", options: ["Instagram / TikTok", "متجر إلكتروني", "صيدلية", "محل متخصص", "من صديقة أو توصية"] },
+  { id: "natural", text: "هل يهمك أن تكون المنتجات طبيعية وصناعة يدوية؟", type: "single", options: ["نعم جداً، أبحث عنها", "مهم لكن ليس الأول", "لا يهمني"] },
+  { id: "set_preference", text: "ما نوع الـ Set الذي تفضلينه؟", type: "single", options: ["زبدة الجسم + مقشر الجسم + معطر الجسم", "زبدة الجسم + مقشر الجسم + صابونية الجسم"] },
+];
+
+let current = 0;
+let answers = {};
+let submitted = false;
+let sending = false;
+
+function setAnswer(qid, val) {
+  answers[qid] = val;
+  render();
+}
+
+function toggleMulti(qid, opt) {
+  if (!answers[qid]) answers[qid] = [];
+  const idx = answers[qid].indexOf(opt);
+  if (idx > -1) answers[qid].splice(idx, 1);
+  else answers[qid].push(opt);
+  render();
+}
+
+function moveRank(qid, options, from, to) {
+  if (!answers[qid]) answers[qid] = [...options];
+  const arr = answers[qid];
+  const [item] = arr.splice(from, 1);
+  arr.splice(to, 0, item);
+  render();
+}
+
+function canNext(q) {
+  const ans = answers[q.id];
+  if (q.type === "single") return !!ans;
+  if (q.type === "multi") return ans && ans.length > 0;
+  return true;
+}
+
+async function next() {
+  const q = questions[current];
+  if (q.type === "rank" && !answers[q.id]) {
+    answers[q.id] = [...q.options];
+  }
+  if (current < questions.length - 1) {
+    current++;
+    render();
+  } else {
+    sending = true;
+    render();
+    try {
+      await fetch(SHEET_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(answers),
+      });
+    } catch (e) {}
+    sending = false;
+    submitted = true;
+    render();
+  }
+}
+
+function prev() {
+  if (current > 0) {
+    current--;
+    render();
+  }
+}
+
+function render() {
+  const app = document.getElementById("app");
+
+  if (submitted) {
+    app.innerHTML = `
+      <div class="logo-wrap"><span class="logo">Arra</span><span class="logo-dot">✦</span></div>
+      <div style="font-size:52px;text-align:center;margin-bottom:8px;">🌸</div>
+      <h2 class="thank-title">شكراً لك!</h2>
+      <p class="thank-sub">
+        إجاباتك ستساعدنا في تصميم منتجات تناسبك تماماً.<br/>
+        <span style="color:#ff5c89;font-weight:700;">Arra</span> — عناية طبيعية مصنوعة بحب من طنجة.
+      </p>
+      <div class="summary-box">
+        ${questions.map(qq => `
+          <div class="summary-row">
+            <span class="summary-q">${qq.text}</span>
+            <span class="summary-a">${Array.isArray(answers[qq.id]) ? answers[qq.id].join(" · ") : (answers[qq.id] || "—")}</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    return;
+  }
+
+  const q = questions[current];
+  const progress = (current / questions.length) * 100;
+
+  let optionsHtml = "";
+  if (q.type === "single") {
+    optionsHtml = q.options.map(opt => {
+      const sel = answers[q.id] === opt;
+      return `
+        <button class="opt-btn ${sel ? 'selected' : ''}" data-opt="${opt}" data-action="single">
+          <span class="radio ${sel ? 'selected' : ''}"></span>
+          ${opt}
+        </button>`;
+    }).join("");
+  } else if (q.type === "multi") {
+    optionsHtml = q.options.map(opt => {
+      const sel = (answers[q.id] || []).includes(opt);
+      return `
+        <button class="opt-btn ${sel ? 'selected' : ''}" data-opt="${opt}" data-action="multi">
+          <span class="checkbox ${sel ? 'selected' : ''}">${sel ? '✓' : ''}</span>
+          ${opt}
+        </button>`;
+    }).join("");
+  } else if (q.type === "rank") {
+    if (!answers[q.id]) answers[q.id] = [...q.options];
+    const ranked = answers[q.id];
+    optionsHtml = ranked.map((opt, i) => `
+      <div class="rank-row">
+        <span class="rank-num">${i + 1}</span>
+        <span class="rank-label">${opt}</span>
+        <div class="rank-btns">
+          <button class="rank-btn" data-action="rank-up" data-idx="${i}" ${i === 0 ? 'disabled' : ''}>▲</button>
+          <button class="rank-btn" data-action="rank-down" data-idx="${i}" ${i === ranked.length - 1 ? 'disabled' : ''}>▼</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  app.innerHTML = `
+    <div class="header">
+      <div class="logo-wrap"><span class="logo">Arra</span><span class="logo-dot">✦</span></div>
+      <p class="tagline">استبيان العناية بالجسم</p>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bg"><div class="progress-bar" style="width:${progress}%"></div></div>
+      <span class="progress-text">${current + 1} / ${questions.length}</span>
+    </div>
+    <div class="q-number">السؤال ${current + 1}</div>
+    <p class="q-text">${q.text}</p>
+    ${q.type === "multi" ? '<p class="hint">يمكنك اختيار أكثر من إجابة</p>' : ''}
+    ${q.type === "rank" ? '<p class="hint">رتّبي الخيارات حسب أهميتها باستخدام الأسهم</p>' : ''}
+    <div class="opts-wrap">${optionsHtml}</div>
+    <div class="nav-row">
+      <button class="btn-back" id="prevBtn" ${current === 0 ? 'disabled' : ''}>← السابق</button>
+      <button class="btn-next" id="nextBtn" ${!canNext(q) ? 'disabled' : ''}>
+        ${sending ? 'جاري الإرسال... 🌸' : (current === questions.length - 1 ? 'إرسال 🌸' : 'التالي →')}
+      </button>
+    </div>
+  `;
+
+  // attach listeners
+  document.querySelectorAll('[data-action="single"]').forEach(btn => {
+    btn.addEventListener("click", () => setAnswer(q.id, btn.dataset.opt));
+  });
+  document.querySelectorAll('[data-action="multi"]').forEach(btn => {
+    btn.addEventListener("click", () => toggleMulti(q.id, btn.dataset.opt));
+  });
+  document.querySelectorAll('[data-action="rank-up"]').forEach(btn => {
+    btn.addEventListener("click", () => moveRank(q.id, q.options, parseInt(btn.dataset.idx), parseInt(btn.dataset.idx) - 1));
+  });
+  document.querySelectorAll('[data-action="rank-down"]').forEach(btn => {
+    btn.addEventListener("click", () => moveRank(q.id, q.options, parseInt(btn.dataset.idx), parseInt(btn.dataset.idx) + 1));
+  });
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  if (prevBtn) prevBtn.addEventListener("click", prev);
+  if (nextBtn && !sending) nextBtn.addEventListener("click", next);
+}
+
+render();
+</script>
+</body>
+</html>
